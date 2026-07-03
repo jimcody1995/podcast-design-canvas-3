@@ -99,13 +99,14 @@
       }
     }
 
-    function setSource(bucket, file) {
-      const v = ensureVideo(bucket);
-      if (v.dataset.objectUrl) URL.revokeObjectURL(v.dataset.objectUrl);
-      const url = URL.createObjectURL(file);
-      v.dataset.objectUrl = url;
-      v.src = url;
-      v.load();
+    function revokeObjectUrl(v) {
+      if (v && v.dataset.objectUrl) {
+        URL.revokeObjectURL(v.dataset.objectUrl);
+        delete v.dataset.objectUrl;
+      }
+    }
+
+    function bindSourceLoaded(v) {
       v.addEventListener(
         "loadeddata",
         function seekFirstFrame() {
@@ -126,13 +127,31 @@
         },
         { once: true },
       );
+    }
+
+    function attachSource(bucket, src, objectUrl) {
+      const v = ensureVideo(bucket);
+      revokeObjectUrl(v);
+      if (objectUrl) v.dataset.objectUrl = src;
+      v.src = src;
+      v.load();
+      bindSourceLoaded(v);
       return v;
+    }
+
+    function setSource(bucket, file) {
+      const url = URL.createObjectURL(file);
+      return attachSource(bucket, url, true);
+    }
+
+    function setSourceUrl(bucket, url) {
+      return attachSource(bucket, String(url), false);
     }
 
     function clear(bucket) {
       const v = videos[bucket];
       if (v) {
-        if (v.dataset.objectUrl) URL.revokeObjectURL(v.dataset.objectUrl);
+        revokeObjectUrl(v);
         v.remove();
       }
       delete videos[bucket];
@@ -432,6 +451,7 @@
 
     return {
       setSource,
+      setSourceUrl,
       clear,
       render,
       play,

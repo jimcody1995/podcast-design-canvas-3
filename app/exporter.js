@@ -18,9 +18,10 @@
 
   // The preview keeps its decoding <video> elements tagged with data-speaker.
   function speakerVideos() {
-    return [...document.querySelectorAll("video[data-speaker]")].filter(
-      (v) => v.src && v.src.indexOf("blob:") === 0,
-    );
+    return [...document.querySelectorAll("video[data-speaker]")].filter(function (v) {
+      if (!v.src) return false;
+      return v.src.indexOf("blob:") === 0 || v.src.indexOf("http:") === 0 || v.src.indexOf("https:") === 0;
+    });
   }
 
   // A media element accepts only ONE createMediaElementSource() for its whole

@@ -10,15 +10,28 @@
   <body>
     <header class="topbar">
       <div class="brand">🎙️ Podcast Design Canvas</div>
-      <div class="tagline">Upload synced speaker videos → add social links → pick a layout → preview your episode.</div>
+      <div class="tagline">Import a Riverside link or upload synced speaker videos → add social links → pick a layout → preview your episode.</div>
       <button id="new-episode" type="button" class="new-episode-btn" title="Clear uploads and start a fresh episode — saved show templates are kept">＋ Start new episode</button>
     </header>
 
     <main class="layout">
       <section class="panel setup" aria-label="Episode setup">
-        <h2 class="step-title"><span class="num">1</span> Upload speaker videos</h2>
-        <p class="hint">Upload a local video for each speaker and add a social link so derived names appear in the preview. Add at least Host and Guest 1.</p>
+        <h2 class="step-title"><span class="num">1</span> Import or upload speaker videos</h2>
+        <p class="hint">Import a Riverside-style share link with separate synced tracks, or upload a local video for each speaker. Add a social link so derived names appear in the preview. Add at least Host and Guest 1.</p>
 
+        <div class="riverside-import" id="riverside-import-panel">
+          <p class="riverside-import-title">Import from a Riverside link</p>
+          <p class="hint">Paste a Riverside share link that includes separate Host, Guest 1, and Guest 2 track URLs, then click Import.</p>
+          <label class="riverside-link-field">
+            <span>Riverside episode link</span>
+            <input id="riverside-link" type="url" placeholder="https://riverside.fm/studio/recordings/…#pdc-tracks=…" autocomplete="off" aria-label="Riverside episode link" />
+          </label>
+          <button id="riverside-load" type="button">Import tracks</button>
+          <p class="riverside-status" id="riverside-status" aria-live="polite"></p>
+          <p class="riverside-error" id="riverside-error" role="alert" hidden></p>
+        </div>
+
+        <p class="setup-divider" aria-hidden="true">— or upload files per speaker —</p>
         <!-- Static bucket controls (never re-created by JS) so automated review can
              attach files and type social links through the normal product workflow. -->
         <div class="buckets" id="buckets" aria-label="Speaker assignments">
@@ -144,7 +157,7 @@
         <div class="stage-wrap">
           <canvas id="stage-canvas" class="stage-canvas" width="1280" height="720" aria-label="Composed episode preview"></canvas>
           <div class="stage-empty" id="empty">
-            Your composed preview appears here once two speaker videos are uploaded.
+            Your composed preview appears here once two speaker videos are uploaded or imported.
           </div>
           <div class="edit-overlay" id="edit-overlay" hidden aria-label="Custom layout editor"></div>
         </div>
@@ -175,6 +188,7 @@
 
     <script src="app/presets.js"></script>
     <script src="app/episode.js"></script>
+    <script src="app/riverside-import.js"></script>
     <script src="app/moments.js"></script>
     <script src="app/moment-images.js"></script>
     <script src="app/captions.js"></script>

@@ -52,6 +52,58 @@
     return true;
   }
 
+  function ingestUrlTrack(bucket, descriptor) {
+    if (!descriptor || !descriptor.url) return false;
+    assignMedia(episode, bucket, descriptor);
+    preview.setSourceUrl(bucket, descriptor.url);
+    updateBucketRow(bucket);
+    return true;
+  }
+
+  function showRiversideError(message) {
+    const el = $("riverside-error");
+    el.textContent = message || "";
+    el.hidden = !message;
+  }
+  function setRiversideStatus(message) {
+    $("riverside-status").textContent = message || "";
+  }
+  function applyRiversideLink(linkText) {
+    const R = PDC.riversideImport;
+    if (!R) {
+      showRiversideError("Riverside import is unavailable.");
+      setRiversideStatus("");
+      return false;
+    }
+    const parsed = R.parseRiversideLink(linkText);
+    if (!parsed.ok) {
+      showRiversideError(parsed.error);
+      setRiversideStatus("");
+      return false;
+    }
+    showRiversideError("");
+    let count = 0;
+    Object.keys(parsed.tracks).forEach(function (bucket) {
+      const trackUrl = parsed.tracks[bucket];
+      if (ingestUrlTrack(bucket, R.mediaDescriptorForTrack(bucket, trackUrl))) count++;
+    });
+    setRiversideStatus(
+      count + " speaker track" + (count === 1 ? "" : "s") + " imported from Riverside link.",
+    );
+    afterMediaChange();
+    return true;
+  }
+
+  $("riverside-load").addEventListener("click", function () {
+    const link = ($("riverside-link").value || "").trim();
+    if (!link) {
+      showRiversideError("Paste a Riverside episode share link first.");
+      setRiversideStatus("");
+      return;
+    }
+    applyRiversideLink(link);
+  });
+
   function onFilesForBucket(bucket, fileList) {
     const files = Array.from(fileList || []).filter(isVideoFile);
     if (!files.length) return;
@@ -459,6 +511,9 @@
     $("caption-text").value = "";
     setCaptionStatus("");
     showCaptionError("");
+    $("riverside-link").value = "";
+    setRiversideStatus("");
+    showRiversideError("");
     renderMomentList();
 
     $("export-progress").hidden = true;

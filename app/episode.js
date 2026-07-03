@@ -10,8 +10,9 @@
   function blankEpisodeState(init) {
     return {
       title: (init && init.title) || "Untitled episode",
-      // bucket -> { name, size, type } media descriptor (no bytes here; the UI
-      // keeps the live <video> element + object URL alongside this model).
+      // bucket -> { name, size, type, url? } media descriptor (no bytes here;
+      // optional url for Riverside-imported remote tracks; the UI keeps the live
+      // <video> element + object URL or remote src alongside this model).
       media: {},
       // bucket -> social/profile URL string entered during setup, kept per
       // speaker so later steps can derive names/topics/references from it.
