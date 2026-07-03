@@ -21,6 +21,9 @@
       // timeline — managed by app/moments.js, kept here so they belong to the
       // episode and survive preset/template switches.
       moments: [],
+      // User-supplied WebVTT captions — managed by app/captions.js, kept here
+      // so they belong to the episode and survive preset/template switches.
+      captions: null,
       audioQuality: {
         leveling: "balanced",
         clarity: "balanced",

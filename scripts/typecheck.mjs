@@ -26,6 +26,8 @@ const required = {
     "readinessReason",
     "MIN_SPEAKERS",
   ],
+  moments: ["parseTime", "formatTime", "validateMoment", "addMoment", "removeMoment", "listMoments", "activeMoments"],
+  captions: ["parseWebVTT", "setCaptions", "clearCaptions", "getCaptions", "listCues", "activeCues"],
 };
 
 const missing = [];

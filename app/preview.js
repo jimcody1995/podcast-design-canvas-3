@@ -197,6 +197,7 @@
       });
 
       drawActiveMoments(w, h);
+      drawActiveCaptions(w, h);
 
       canvasEl.dataset.preset = episodeRef.presetId;
       canvasEl.dataset.speakers = String(buckets.length);
@@ -258,6 +259,36 @@
       ctx.fillStyle = "#ffffff";
       ctx.textAlign = "left";
       ctx.fillText(moment.text, barX + edgeW + padX, barY + barH / 2, maxTextW);
+    }
+
+    // Imported WebVTT captions: a bottom-centered subtitle bar, visually
+    // distinct from title bars, callout lower-thirds, and speaker name tags.
+    // Export records this same canvas, so captions burn into the output.
+    function drawActiveCaptions(w, h) {
+      if (!PDC.captions || !episodeRef) return;
+      const active = PDC.captions.activeCues(episodeRef, referenceTime);
+      if (!active.length) return;
+      ctx.save();
+      ctx.textBaseline = "middle";
+      active.forEach(function (cue) {
+        drawCaptionCue(cue, w, h);
+      });
+      ctx.restore();
+    }
+
+    function drawCaptionCue(cue, w, h) {
+      const fontSize = Math.round(h * 0.042);
+      ctx.font = "600 " + fontSize + "px system-ui, sans-serif";
+      const barX = Math.round(w * 0.075);
+      const barY = Math.round(h * 0.88);
+      const barW = w - barX * 2;
+      const barH = Math.round(h * 0.08);
+      const padX = Math.round(w * 0.02);
+      ctx.fillStyle = "rgba(5, 7, 12, 0.92)";
+      ctx.fillRect(barX, barY, barW, barH);
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.fillText(cue.text, w / 2, barY + barH / 2, barW - padX * 2);
     }
 
     // B-roll image: a real uploaded PNG, decoded in app/moment-images.js and

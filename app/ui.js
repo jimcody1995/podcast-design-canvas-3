@@ -85,6 +85,61 @@
     });
   });
 
+  // WebVTT caption import during episode setup. Captions live on the episode
+  // model, so they survive preset and template switches; the preview draws
+  // whichever cues are active each frame.
+  const C = PDC.captions;
+  function showCaptionError(message) {
+    const el = $("caption-error");
+    el.textContent = message || "";
+    el.hidden = !message;
+  }
+  function setCaptionStatus(message) {
+    $("caption-status").textContent = message || "";
+  }
+  function clearCaptionInput() {
+    $("caption-file").value = "";
+    setCaptionStatus("");
+    showCaptionError("");
+  }
+  $("caption-file").addEventListener("change", async function () {
+    const file = $("caption-file").files && $("caption-file").files[0];
+    if (!file) {
+      C.clearCaptions(episode);
+      clearCaptionInput();
+      preview.drawFrame();
+      return;
+    }
+    let text;
+    try {
+      text = await file.text();
+    } catch (error) {
+      showCaptionError("Could not read the caption file.");
+      setCaptionStatus("");
+      return;
+    }
+    const parsed = C.parseWebVTT(text);
+    if (!parsed.ok) {
+      C.clearCaptions(episode);
+      showCaptionError(parsed.error);
+      setCaptionStatus("");
+      $("caption-file").value = "";
+      preview.drawFrame();
+      return;
+    }
+    C.setCaptions(episode, { fileName: file.name, cues: parsed.cues });
+    showCaptionError("");
+    setCaptionStatus(
+      "Loaded " + file.name + " — " + parsed.cues.length + " cue" + (parsed.cues.length === 1 ? "" : "s"),
+    );
+    if (canCompose(episode)) {
+      preview.seekTo(Math.min(parsed.cues[0].end - 0.05, parsed.cues[0].start + 0.1));
+    } else {
+      preview.drawFrame();
+    }
+    refresh();
+  });
+
   // Timed visual moments: type + text + start/end times, listed with remove
   // controls. Moments live on the episode model, so they survive preset and
   // template switches; the preview draws whichever are active each frame.
@@ -372,6 +427,8 @@
     PDC.episode.resetEpisode(episode, { title: "Episode 1" });
     PDC.momentImages.releaseAll();
     clearPreparedMomentImage();
+    C.clearCaptions(episode);
+    clearCaptionInput();
 
     document.querySelectorAll("input[data-file-bucket]").forEach(function (input) { input.value = ""; });
     document.querySelectorAll("input[data-link-bucket]").forEach(function (input) { input.value = ""; });

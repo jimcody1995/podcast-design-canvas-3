@@ -173,6 +173,21 @@ body {
 }
 .bucket-derived { flex-basis: 100%; color: var(--ok); font-size: 12px; min-height: 14px; padding-left: 130px; }
 
+/* WebVTT caption import --------------------------------------------------- */
+.caption-import { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.caption-upload {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.caption-upload span { min-width: 122px; color: var(--muted); font-size: 13px; }
+.caption-upload input[type="file"] {
+  flex: 1; min-width: 160px; font-size: 13px; color: var(--ink);
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px; padding: 6px 8px;
+}
+.caption-status { color: var(--ok); font-size: 12px; margin: 6px 0 0; min-height: 14px; }
+.caption-error { color: #ff8b8b; font-size: 12px; margin: 6px 0 0; min-height: 14px; }
+.caption-error[hidden] { display: none; }
+
 /* Presets ----------------------------------------------------------------- */
 .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 @media (max-width: 520px) { .presets { grid-template-columns: 1fr; } }
