@@ -28,6 +28,7 @@ const required = {
   ],
   moments: ["parseTime", "formatTime", "validateMoment", "resolveEnd", "addMoment", "removeMoment", "listMoments", "activeMoments"],
   captions: ["parseTranscript", "importCaptionMoments", "captionMoments"],
+  socialContext: ["namesFromEpisode", "correctCaptionText", "correctCueTexts", "isCloseMisspelling"],
 };
 
 const missing = [];

@@ -91,17 +91,20 @@
   function importCaptionMoments(episode, text) {
     const parsed = parseTranscript(text);
     if (parsed.error || !parsed.cues.length) {
-      return { ok: false, count: 0, error: parsed.error || "No caption cues were found." };
+      return { ok: false, count: 0, corrections: 0, error: parsed.error || "No caption cues were found." };
     }
     const M = PDC.moments;
-    if (!M) return { ok: false, count: 0, error: "Moments system unavailable." };
+    if (!M) return { ok: false, count: 0, corrections: 0, error: "Moments system unavailable." };
+    const rawCues = parsed.cues;
+    const cues = PDC.socialContext ? PDC.socialContext.correctCueTexts(episode, rawCues) : rawCues;
+    const corrections = PDC.socialContext ? PDC.socialContext.countCorrections(rawCues, cues) : 0;
     // Only replace previously-imported caption moments; keep all other moments.
     captionMoments(episode).forEach((m) => M.removeMoment(episode, m.id));
     let count = 0;
-    parsed.cues.forEach((c) => {
+    cues.forEach((c) => {
       if (M.addMoment(episode, { type: "caption", text: c.text, start: c.start, end: c.end })) count++;
     });
-    return { ok: count > 0, count, error: count ? "" : "No usable caption cues were found." };
+    return { ok: count > 0, count, corrections, error: count ? "" : "No usable caption cues were found." };
   }
 
   PDC.captions = {
